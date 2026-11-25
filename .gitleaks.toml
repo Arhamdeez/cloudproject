@@ -1,0 +1,8 @@
+title = "Atelier"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Build output and dependencies. dist is gitignored; minified Amplify code can look like a generic key."
+paths = ['''(?:^|/)dist(?:/|$)''', '''(?:^|/)node_modules(?:/|$)''']

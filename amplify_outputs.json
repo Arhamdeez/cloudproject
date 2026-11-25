@@ -1,0 +1,53 @@
+{
+  "auth": {
+    "user_pool_id": "placeholder",
+    "aws_region": "ap-south-1",
+    "user_pool_client_id": "placeholder",
+    "identity_pool_id": "placeholder",
+    "mfa_methods": [],
+    "standard_required_attributes": ["email"],
+    "username_attributes": ["email"],
+    "user_verification_types": ["email"],
+    "groups": [],
+    "mfa_configuration": "NONE",
+    "password_policy": {
+      "min_length": 8,
+      "require_lowercase": true,
+      "require_numbers": true,
+      "require_symbols": true,
+      "require_uppercase": true
+    },
+    "oauth": {
+      "identity_providers": ["GOOGLE"],
+      "domain": "placeholder.auth.ap-south-1.amazoncognito.com",
+      "scopes": ["openid", "email", "profile"],
+      "redirect_sign_in_uri": ["http://localhost:5173/"],
+      "redirect_sign_out_uri": ["http://localhost:5173/"],
+      "response_type": "code"
+    },
+    "unauthenticated_identities_enabled": true
+  },
+  "data": {
+    "url": "https://placeholder.appsync-api.ap-south-1.amazonaws.com/graphql",
+    "aws_region": "ap-south-1",
+    "default_authorization_type": "AMAZON_COGNITO_USER_POOLS",
+    "authorization_types": ["AMAZON_COGNITO_USER_POOLS"],
+    "model_introspection": {
+      "version": 1,
+      "models": {},
+      "enums": {},
+      "nonModels": {}
+    }
+  },
+  "storage": {
+    "aws_region": "ap-south-1",
+    "bucket_name": "placeholder"
+  },
+  "custom": {
+    "restApiEndpoint": "https://placeholder.execute-api.ap-south-1.amazonaws.com/dev/",
+    "restApiRegion": "ap-south-1",
+    "monitoringDashboardName": "atelier-monitoring",
+    "monitoringAlarmName": "atelier-profile-api-errors"
+  },
+  "version": "1"
+}

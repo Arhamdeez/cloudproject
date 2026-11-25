@@ -1,0 +1,162 @@
+import { defineBackend } from '@aws-amplify/backend'
+import { Duration, Stack } from 'aws-cdk-lib'
+import {
+  AuthorizationType,
+  CognitoUserPoolsAuthorizer,
+  Cors,
+  LambdaIntegration,
+  ResponseType,
+  RestApi,
+} from 'aws-cdk-lib/aws-apigateway'
+import {
+  Alarm,
+  ComparisonOperator,
+  Dashboard,
+  GraphWidget,
+  Metric,
+  TreatMissingData,
+} from 'aws-cdk-lib/aws-cloudwatch'
+import { auth } from './auth/resource'
+import { data } from './data/resource'
+import { profileFunction } from './functions/profile/resource'
+import { postAuthentication } from './auth/post-authentication/resource'
+import { postConfirmation } from './auth/post-confirmation/resource'
+import { storage } from './storage/resource'
+
+const backend = defineBackend({
+  auth,
+  data,
+  storage,
+  postConfirmation,
+  postAuthentication,
+  profileFunction,
+})
+
+const apiStack = backend.createStack('api-stack')
+const profileRestApi = new RestApi(apiStack, 'ProfileRestApi', {
+  restApiName: 'atelier-profile',
+  cloudWatchRole: false,
+  deployOptions: {
+    stageName: 'dev',
+  },
+  defaultCorsPreflightOptions: {
+    allowOrigins: Cors.ALL_ORIGINS,
+    allowMethods: ['GET', 'OPTIONS'],
+    allowHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Amz-Date',
+      'X-Api-Key',
+      'X-Amz-Security-Token',
+    ],
+  },
+})
+
+const authorizer = new CognitoUserPoolsAuthorizer(apiStack, 'ProfileAuthorizer', {
+  cognitoUserPools: [backend.auth.resources.userPool],
+})
+
+const profileResource = profileRestApi.root.addResource('profile')
+profileResource.addMethod(
+  'GET',
+  new LambdaIntegration(backend.profileFunction.resources.lambda),
+  {
+    authorizationType: AuthorizationType.COGNITO,
+    authorizer,
+  },
+)
+
+for (const [id, type] of [
+  ['Unauthorized', ResponseType.UNAUTHORIZED],
+  ['AccessDenied', ResponseType.ACCESS_DENIED],
+] as const) {
+  profileRestApi.addGatewayResponse(`${id}Cors`, {
+    type,
+    responseHeaders: {
+      'Access-Control-Allow-Origin': "'*'",
+      'Access-Control-Allow-Headers': "'Authorization,Content-Type'",
+    },
+  })
+}
+
+const monitoringStack = backend.createStack('monitoring')
+const dashboard = new Dashboard(monitoringStack, 'AtelierDashboard', {
+  dashboardName: 'atelier-monitoring',
+})
+
+const period = Duration.minutes(5)
+const profileLambda = backend.profileFunction.resources.lambda
+const confirmationLambda = backend.postConfirmation.resources.lambda
+const authenticationLambda = backend.postAuthentication.resources.lambda
+
+dashboard.addWidgets(
+  new GraphWidget({
+    title: 'Profile REST Lambda',
+    width: 8,
+    left: [profileLambda.metricInvocations({ period })],
+    right: [profileLambda.metricErrors({ period })],
+  }),
+  new GraphWidget({
+    title: 'Post Confirmation Lambda',
+    width: 8,
+    left: [confirmationLambda.metricInvocations({ period })],
+    right: [confirmationLambda.metricErrors({ period })],
+  }),
+  new GraphWidget({
+    title: 'Post Authentication Lambda',
+    width: 8,
+    left: [authenticationLambda.metricInvocations({ period })],
+    right: [authenticationLambda.metricErrors({ period })],
+  }),
+)
+
+dashboard.addWidgets(
+  new GraphWidget({
+    title: 'API Gateway atelier-profile',
+    width: 12,
+    left: [
+      new Metric({
+        namespace: 'AWS/ApiGateway',
+        metricName: 'Count',
+        dimensionsMap: {
+          ApiName: profileRestApi.restApiName,
+          Stage: 'dev',
+        },
+        statistic: 'Sum',
+        period,
+      }),
+    ],
+    right: [
+      new Metric({
+        namespace: 'AWS/ApiGateway',
+        metricName: '5XXError',
+        dimensionsMap: {
+          ApiName: profileRestApi.restApiName,
+          Stage: 'dev',
+        },
+        statistic: 'Sum',
+        period,
+      }),
+    ],
+  }),
+)
+
+const errorAlarm = new Alarm(monitoringStack, 'ProfileApiErrors', {
+  alarmName: 'atelier-profile-api-errors',
+  alarmDescription:
+    'The Cognito-protected profile Lambda recorded at least one error in five minutes.',
+  metric: profileLambda.metricErrors({ period, statistic: 'Sum' }),
+  threshold: 1,
+  evaluationPeriods: 1,
+  comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+  treatMissingData: TreatMissingData.NOT_BREACHING,
+})
+
+backend.addOutput({
+  custom: {
+    restApiEndpoint: profileRestApi.url,
+    restApiRegion: Stack.of(profileRestApi).region,
+    monitoringDashboardName: dashboard.dashboardName,
+    monitoringAlarmName: errorAlarm.alarmName,
+  },
+})
