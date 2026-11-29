@@ -8,7 +8,7 @@ import {
   ResponseType,
   RestApi,
 } from 'aws-cdk-lib/aws-apigateway'
-import { Effect, PolicyStatement } from 'aws-cdk-lib/aws-iam'
+import { CfnPolicy, Effect, PolicyDocument, PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import {
   Alarm,
   ComparisonOperator,
@@ -37,49 +37,59 @@ const backend = defineBackend({
 // A user in a Cognito group assumes that group's role, not the default
 // authenticated role. Storage access for "the signed-in user" is attached only
 // to the default role, so a Google user in Users was denied s3:PutObject.
+// The policy lives in the storage stack. Attaching it from the auth stack
+// makes auth depend on storage while storage already depends on auth.
 const photosBucket = backend.storage.resources.bucket
-const usersRole = backend.auth.resources.groups[USERS_GROUP].role
+const storageStack = Stack.of(photosBucket)
 const ownPhotos = Fn.join('', [
   photosBucket.bucketArn,
   '/photos/${cognito-identity.amazonaws.com:sub}/*',
 ])
 
-usersRole.addToPrincipalPolicy(
-  new PolicyStatement({
-    effect: Effect.ALLOW,
-    actions: ['s3:GetObject'],
-    resources: [photosBucket.arnForObjects('photos/*')],
+new CfnPolicy(storageStack, 'UsersPhotoAccess', {
+  policyName: 'atelier-users-photos',
+  roles: [backend.auth.resources.groups[USERS_GROUP].role.roleName],
+  policyDocument: new PolicyDocument({
+    statements: [
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: ['s3:GetObject'],
+        resources: [photosBucket.arnForObjects('photos/*')],
+      }),
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: ['s3:ListBucket'],
+        resources: [photosBucket.bucketArn],
+        conditions: {
+          StringLike: {
+            's3:prefix': ['photos/*', 'photos/'],
+          },
+        },
+      }),
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: ['s3:PutObject', 's3:DeleteObject'],
+        resources: [ownPhotos],
+      }),
+    ],
   }),
-)
-usersRole.addToPrincipalPolicy(
-  new PolicyStatement({
-    effect: Effect.ALLOW,
-    actions: ['s3:ListBucket'],
-    resources: [photosBucket.bucketArn],
-    conditions: {
-      StringLike: {
-        's3:prefix': ['photos/*', 'photos/'],
-      },
-    },
-  }),
-)
-usersRole.addToPrincipalPolicy(
-  new PolicyStatement({
-    effect: Effect.ALLOW,
-    actions: ['s3:PutObject', 's3:DeleteObject'],
-    resources: [ownPhotos],
-  }),
-)
+})
 
 // Admins outrank Users, so an admin session uses the Admins role. That role can
 // already read and delete every photo, but it cannot write its own object.
-backend.auth.resources.groups[ADMINS_GROUP].role.addToPrincipalPolicy(
-  new PolicyStatement({
-    effect: Effect.ALLOW,
-    actions: ['s3:PutObject'],
-    resources: [ownPhotos],
+new CfnPolicy(storageStack, 'AdminsPhotoUpload', {
+  policyName: 'atelier-admins-photo-put',
+  roles: [backend.auth.resources.groups[ADMINS_GROUP].role.roleName],
+  policyDocument: new PolicyDocument({
+    statements: [
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: ['s3:PutObject'],
+        resources: [ownPhotos],
+      }),
+    ],
   }),
-)
+})
 
 const apiStack = backend.createStack('api-stack')
 const profileRestApi = new RestApi(apiStack, 'ProfileRestApi', {
