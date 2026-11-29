@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install
       - run: npm run lint
 
   format:
@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install
       - run: npm run format:check
 
   secrets:
@@ -81,7 +81,7 @@ jobs:
             echo "Add a SNYK_TOKEN repository secret from https://app.snyk.io/account"
             exit 1
           fi
-      - run: npm ci
+      - run: npm install
       - run: npm install -g snyk
       - name: Snyk test
         env:
