@@ -20,8 +20,8 @@ function Frame() {
           <p className="eyebrow">Department of Computer Science · FAST-NU Lahore</p>
           <h1>Atelier</h1>
           <p className="lede">
-            A shared photo wall. Google signs you in, S3 keeps the pictures, and AppSync
-            remembers who put them there.
+            Photo wall for the cloud computing project. Sign in with Google to upload
+            pictures.
           </p>
           <ul>
             <li>Cognito groups: Users and Admins</li>

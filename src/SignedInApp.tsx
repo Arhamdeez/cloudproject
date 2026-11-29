@@ -172,7 +172,7 @@ export function SignedInApp({ username, onSignOut }: SignedInAppProps) {
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 maxLength={80}
-                placeholder="Evening on the canal"
+                placeholder="Photo title"
               />
             </div>
             <div>
