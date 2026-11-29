@@ -37,13 +37,17 @@ code {
 }
 
 .gate {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
   min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rem;
+  padding: 2rem 1.5rem;
 }
 
 .gate-copy {
-  padding: 2.5rem 2rem;
+  max-width: 28rem;
+  padding: 0;
 }
 
 .gate-copy h1 {
@@ -68,8 +72,9 @@ code {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  border-left: 1px solid #ccc;
+  width: min(100%, 26rem);
+  padding: 1.25rem;
+  border: 1px solid #ccc;
   background: #f6f6f6;
 }
 
@@ -82,6 +87,8 @@ code {
 
 .signed-in .app-slot,
 .app {
+  width: min(1100px, 100%);
+  margin: 0 auto;
   min-height: 100vh;
 }
 
@@ -301,20 +308,23 @@ code {
 }
 
 @media (max-width: 900px) {
-  .gate,
   .workspace,
   .upload {
     grid-template-columns: 1fr;
   }
 
+  .gate {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
   .gate-copy,
   .auth-panel {
-    padding: 1.25rem;
+    padding: 0;
   }
 
   .auth-panel {
-    border-left: 0;
-    border-top: 1px solid #ccc;
+    padding: 1.25rem;
   }
 
   .topbar,
