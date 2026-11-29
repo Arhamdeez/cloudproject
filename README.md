@@ -109,7 +109,7 @@ Leave this deployment up until grading is finished. It is sized for the free tie
 2. To show the Post Confirmation trigger itself, create an email user from the sign-in form, enter the verification code, and sign in. CloudWatch → Log groups → the `post-confirmation` function should contain `Added user to default group` and `PostConfirmation_ConfirmSignUp`.
 3. Upload a JPEG or PNG. The file goes to S3 under `photos/<identity-id>/`. The title is a `Photo` row in the DynamoDB table that AppSync created for the model.
 4. The **REST proof** panel calls `GET /profile`. API Gateway rejects that call without a Cognito ID token. The JSON includes `requestId`. Search that id in the `profile-api` log group.
-5. CloudWatch → Dashboards → `atelier-monitoring`. CloudWatch → Alarms → `atelier-profile-api-errors`. An OK alarm is a working alarm.
+5. CloudWatch → Dashboards → `atelier-monitoring-main`. CloudWatch → Alarms → `atelier-profile-api-errors-main`. An OK alarm is a working alarm. The sandbox uses the same names with a `-sandbox` suffix.
 6. To show Admins, open the user pool → Groups → `Admins` → Add user, sign out, sign in again, and delete any photo. Other users only see Delete on their own pictures.
 
 ## Screenshots for the PDF

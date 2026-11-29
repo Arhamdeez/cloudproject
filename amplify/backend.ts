@@ -80,8 +80,9 @@ for (const [id, type] of [
 }
 
 const monitoringStack = backend.createStack('monitoring')
+const monitorScope = process.env.AWS_BRANCH ?? 'sandbox'
 const dashboard = new Dashboard(monitoringStack, 'AtelierDashboard', {
-  dashboardName: 'atelier-monitoring',
+  dashboardName: `atelier-monitoring-${monitorScope}`,
 })
 
 const period = Duration.minutes(5)
@@ -142,7 +143,7 @@ dashboard.addWidgets(
 )
 
 const errorAlarm = new Alarm(monitoringStack, 'ProfileApiErrors', {
-  alarmName: 'atelier-profile-api-errors',
+  alarmName: `atelier-profile-api-errors-${monitorScope}`,
   alarmDescription:
     'The Cognito-protected profile Lambda recorded at least one error in five minutes.',
   metric: profileLambda.metricErrors({ period, statistic: 'Sum' }),
