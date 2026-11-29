@@ -1,5 +1,5 @@
 import { defineBackend } from '@aws-amplify/backend'
-import { Duration, Stack } from 'aws-cdk-lib'
+import { Duration, Fn, Stack } from 'aws-cdk-lib'
 import {
   AuthorizationType,
   CognitoUserPoolsAuthorizer,
@@ -8,6 +8,7 @@ import {
   ResponseType,
   RestApi,
 } from 'aws-cdk-lib/aws-apigateway'
+import { Effect, PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import {
   Alarm,
   ComparisonOperator,
@@ -21,6 +22,7 @@ import { data } from './data/resource'
 import { profileFunction } from './functions/profile/resource'
 import { postAuthentication } from './auth/post-authentication/resource'
 import { postConfirmation } from './auth/post-confirmation/resource'
+import { ADMINS_GROUP, USERS_GROUP } from './groups'
 import { storage } from './storage/resource'
 
 const backend = defineBackend({
@@ -31,6 +33,53 @@ const backend = defineBackend({
   postAuthentication,
   profileFunction,
 })
+
+// A user in a Cognito group assumes that group's role, not the default
+// authenticated role. Storage access for "the signed-in user" is attached only
+// to the default role, so a Google user in Users was denied s3:PutObject.
+const photosBucket = backend.storage.resources.bucket
+const usersRole = backend.auth.resources.groups[USERS_GROUP].role
+const ownPhotos = Fn.join('', [
+  photosBucket.bucketArn,
+  '/photos/${cognito-identity.amazonaws.com:sub}/*',
+])
+
+usersRole.addToPrincipalPolicy(
+  new PolicyStatement({
+    effect: Effect.ALLOW,
+    actions: ['s3:GetObject'],
+    resources: [photosBucket.arnForObjects('photos/*')],
+  }),
+)
+usersRole.addToPrincipalPolicy(
+  new PolicyStatement({
+    effect: Effect.ALLOW,
+    actions: ['s3:ListBucket'],
+    resources: [photosBucket.bucketArn],
+    conditions: {
+      StringLike: {
+        's3:prefix': ['photos/*', 'photos/'],
+      },
+    },
+  }),
+)
+usersRole.addToPrincipalPolicy(
+  new PolicyStatement({
+    effect: Effect.ALLOW,
+    actions: ['s3:PutObject', 's3:DeleteObject'],
+    resources: [ownPhotos],
+  }),
+)
+
+// Admins outrank Users, so an admin session uses the Admins role. That role can
+// already read and delete every photo, but it cannot write its own object.
+backend.auth.resources.groups[ADMINS_GROUP].role.addToPrincipalPolicy(
+  new PolicyStatement({
+    effect: Effect.ALLOW,
+    actions: ['s3:PutObject'],
+    resources: [ownPhotos],
+  }),
+)
 
 const apiStack = backend.createStack('api-stack')
 const profileRestApi = new RestApi(apiStack, 'ProfileRestApi', {
