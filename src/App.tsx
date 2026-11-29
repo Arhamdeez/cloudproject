@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Authenticator } from '@aws-amplify/ui-react'
-import { getCurrentUser, signIn, signInWithRedirect, signOut } from 'aws-amplify/auth'
+import { getCurrentUser, signInWithRedirect, signOut } from 'aws-amplify/auth'
 import { Hub } from 'aws-amplify/utils'
 import { SignedInApp } from './SignedInApp'
 
@@ -123,20 +123,7 @@ export function App() {
           Sign in with Google
         </button>
         {signInError ? <p className="error">{signInError}</p> : null}
-        <Authenticator
-          services={{
-            async handleSignIn(input) {
-              try {
-                return await signIn(input)
-              } catch (error) {
-                if (!alreadySignedIn(error)) {
-                  throw error
-                }
-                return { isSignedIn: true, nextStep: { signInStep: 'DONE' } }
-              }
-            },
-          }}
-        />
+        <Authenticator />
       </section>
     </div>
   )
