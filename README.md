@@ -2,7 +2,9 @@
 
 A photo wall for the Cloud Computing final project (BCS 9A, Fall 2026, FAST-NU Lahore). Signed-in users upload pictures to Amazon S3 and the wall is stored through AppSync. Google is the sign-in provider.
 
-The app is not deployed yet. AWS CLI login on this machine has expired, and Google OAuth credentials have to be created in your Google account. The sections below are the order to follow. Do the steps from this folder:
+The graded site is live at https://main.d1okp8bd0qe006.amplifyapp.com. The repository is https://github.com/Arhamdeez/cloudproject. Region is `ap-south-1`. CloudWatch dashboard `atelier-monitoring-main` and alarm `atelier-profile-api-errors-main` are the monitoring resources for that deployment.
+
+The sections below are the order that was used to set the project up. Do the steps from this folder:
 
 ```bash
 cd ~/Projects/cloud-atelier
@@ -36,7 +38,7 @@ cd ~/Projects/cloud-atelier
 
 ## 2. Sign in to AWS
 
-The CLI profile is `ap-south-1`, and the saved login has expired.
+The CLI profile is `ap-south-1`.
 
 ```bash
 aws login

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" font-family="Georgia, serif">
   <rect width="1200" height="860" fill="#f6f1e7"/>
-  <text x="48" y="52" font-size="28" fill="#1e1a16">Atelier  request flow</text>
-  <text x="48" y="78" font-size="14" font-family="sans-serif" fill="#6d645b">FAST-NU Lahore · Cloud Computing final project · Amplify Gen 2</text>
+  <text x="48" y="52" font-size="28" fill="#1e1a16">Atelier request flow</text>
+  <text x="48" y="78" font-size="14" font-family="sans-serif" fill="#6d645b">FAST-NU Lahore Â· Cloud Computing final project Â· Amplify Gen 2</text>
 
   <g font-family="sans-serif" font-size="14" fill="#1e1a16">
     <rect x="48" y="110" width="160" height="64" fill="#fffaf3" stroke="#1e1a16"/>
@@ -25,11 +25,11 @@
 
     <rect x="360" y="230" width="230" height="70" fill="#fffaf3" stroke="#1f4d40"/>
     <text x="475" y="258" text-anchor="middle">Post Confirmation Lambda</text>
-    <text x="475" y="278" text-anchor="middle" font-size="12" fill="#6d645b">email sign-up ’ Users</text>
+    <text x="475" y="278" text-anchor="middle" font-size="12" fill="#6d645b">email sign-up to Users</text>
 
     <rect x="640" y="230" width="250" height="70" fill="#fffaf3" stroke="#1f4d40"/>
     <text x="765" y="258" text-anchor="middle">Post Authentication Lambda</text>
-    <text x="765" y="278" text-anchor="middle" font-size="12" fill="#6d645b">Google sign-in ’ Users</text>
+    <text x="765" y="278" text-anchor="middle" font-size="12" fill="#6d645b">Google sign-in to Users</text>
 
     <line x1="628" y1="174" x2="475" y2="230" stroke="#1f4d40" marker-end="url(#arrow-green)"/>
     <line x1="700" y1="174" x2="765" y2="230" stroke="#1f4d40" marker-end="url(#arrow-green)"/>
@@ -64,7 +64,7 @@
     <rect x="48" y="600" width="560" height="110" fill="#241f1b"/>
     <text x="72" y="640" fill="#f6f1e7" font-size="18">Amazon CloudWatch</text>
     <text x="72" y="668" fill="#f0d7a4" font-size="14">Log groups for all three Lambdas, kept for one week</text>
-    <text x="72" y="690" fill="#f0d7a4" font-size="14">Dashboard: atelier-monitoring · Alarm: atelier-profile-api-errors</text>
+    <text x="72" y="690" fill="#f0d7a4" font-size="14">Dashboard: atelier-monitoring-main. Alarm: atelier-profile-api-errors-main</text>
 
     <line x1="485" y1="540" x2="320" y2="600" stroke="#241f1b" marker-end="url(#arrow)"/>
     <line x1="475" y1="300" x2="200" y2="600" stroke="#241f1b"/>
